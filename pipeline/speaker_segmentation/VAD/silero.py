@@ -1,6 +1,11 @@
-from utils.constants import SR
+import argparse
+import time
 import torch
+from pathlib import Path
 from typing import Optional
+from loguru import logger
+from utils import load_audio_from_file, load_annotation_file, evaluate_segmentation, format_metrics_report
+from utils.constants import SR
 
 
 class SileroVAD:
@@ -115,12 +120,6 @@ class SileroVAD:
 
 
 if __name__ == "__main__":
-    import argparse
-    import time
-    from pathlib import Path
-    from loguru import logger
-    from utils import load_audio_from_file, load_annotation_file, evaluate_vad, format_metrics_report
-
     parser = argparse.ArgumentParser(description="Silero VAD - Voice Activity Detection")
     parser.add_argument("audio_file", type=Path, help="Path to the audio file to process")
     parser.add_argument("--annotation", type=Path, help="Path to gold-standard annotation JSON for metrics evaluation")
@@ -189,7 +188,7 @@ if __name__ == "__main__":
                 annotation_data = load_annotation_file(args.annotation)
 
                 logger.info("Computing VAD metrics...")
-                vad_metrics = evaluate_vad(
+                vad_metrics = evaluate_segmentation(
                     reference_segments=annotation_data['segments'],
                     prediction_segments=speech_segments,
                     total_duration=total_duration
